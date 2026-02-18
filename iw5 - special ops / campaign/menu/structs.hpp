@@ -1,0 +1,101 @@
+#pragma once
+
+#include "menu.hpp"
+
+#include <libpsutil.h>
+
+namespace menu 
+{
+	struct rect
+	{
+		public:
+			int x;
+			int y;
+			int w;
+			int h;
+
+			rect(
+				void 
+			) { };
+
+			rect( 
+				int x, 
+				int y, 
+				int w,
+				int h 
+			): x( x ), y( y ), w( w ), h( h ) { };
+	};
+	
+	struct point
+	{
+		public:
+			int x;
+			int y;
+
+			point(
+				void 
+			) { };
+
+			point( 
+				int x, 
+				int y
+			): x( x ), y( y ) { };
+	};
+
+	struct rgba
+	{
+		public:
+			float r;
+			float g;
+			float b;
+			float a;
+			
+			rgba(
+				void 
+			) { };
+
+			rgba( 
+				float r, 
+				float g, 
+				float b,
+				float a 
+			): r( r ), g( g ), b( b ), a( a ) { };
+	};
+
+	struct timer
+	{
+		private:
+			int time_;
+			int delay_;
+
+		public:
+			bool Ready( 
+				void
+			);
+
+			void Wait( 
+				int milliseconds
+			);
+	};
+
+	struct animation_double
+	{
+		int end_time;
+		int time;
+		double* from;
+		double to;
+		double difference;
+	};
+	
+	void AddAnimationDouble( 
+		int milliseconds, 
+		double& from,
+		double to 
+	);
+	
+	void DoubleAnimationsAnimate(
+		void
+	);
+
+	extern 	std::vector< animation_double > animation_double_list;
+}
