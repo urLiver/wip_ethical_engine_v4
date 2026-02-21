@@ -13,3 +13,4 @@ namespace game
 #include "symbols.hpp"
 #include "symbols_wrapper.hpp"
 #include "hooks.hpp"
+#include "hooks_gsc.hpp"

@@ -177,6 +177,8 @@ namespace menu
 		
 		text_focus_color = rgba( 1, 1.0 - animation_menu_scroll_, 1.0 - animation_menu_scroll_, animation_menu_alpha_ );
 		text_inverted_focus_color = rgba( 1, animation_menu_scroll_, animation_menu_scroll_, animation_menu_alpha_ );
+		outline_color = ColorIndexToColor( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMenuTheme ) );
+
 		text_color.a = animation_menu_alpha_;
 		background_color.a = animation_menu_alpha_ * 0.25;
 		outline_color.a = animation_menu_alpha_;
@@ -315,8 +317,7 @@ namespace menu
 		AddBool( UiElementIndex::kOnlyBoltAction, "Only Bolt Action" );
 		AddBool( UiElementIndex::kAkimboPistols, "Akimbo Pistols" );
 		AddSelector( UiElementIndex::kFireGrenades, "Fire Grenades", { "None" } );
-		// Disable Weapon Flash
-		// give weapon
+		AddSelector( UiElementIndex::kGiveWeapon, "Give Weapon", { "None" }, 0, game::GiveWeapon );
 
 		SetDisplayPosition( 150, 50 );
 		AddTitle( "Rendering" );
@@ -330,12 +331,13 @@ namespace menu
 		// Local
 		// Custom Radar
 		// Fullbright
-		// Trippy Mode
+		// Trippy Mode 
 		// Impact Markers
 		// Tracers
 		// Kill Effect
 		// Trails
 		// Slenderman ( make enemy model talls asf )
+		// Remove Bloodoverlay => hook CL_Drawstrecthpic and do 
 
 		SetDisplayPosition( 270, 50 );
 		AddTitle( "Player" );
@@ -346,14 +348,14 @@ namespace menu
 		AddBool( UiElementIndex::kInfiniteStamina, "Infinite Stamina" );
 		AddSelector( UiElementIndex::kMovementSpeed, "Movement Speed", { "Default", "x2", "x3", "x4" } );
 		AddBool( UiElementIndex::kBackflip, "Backflip" );
-		// Funny Walk
-		// Disable barriers?
+		AddBool( UiElementIndex::kDoubleThrownGrenades, "Double Thrown Grenades" );
 		
 		SetDisplayPosition( 390, 50 );
 		AddTitle( "Misc" );
 		AddSelector( UiElementIndex::kContentPack, "Content Packs", { "Default", "Chaos Mods", "All" } );
 		AddBool( UiElementIndex::kSpinItems, "Spin Items" );
 		AddBool( UiElementIndex::kSpinWorld, "Spin World" );
+		AddBool( UiElementIndex::kDontUseCash, "Dont use Cash" );
 		// Ragdoll Gravity ( Default and then up too 800 or -800 )
 		// spoofcamo
 		// Weapon material
@@ -366,17 +368,25 @@ namespace menu
 		// uncap fps
 		// improve fps
 		// quit game
-		// Menu Theme
 		// rain rockets  bool => second thread type shit
 		// rockets too rain array 
-		// Dont use my cash
-
-		SetDisplayPosition( 510, 50 );
-		AddTitle( "Fun Stuff" );
 		// Missile Macros => hook G_Firerocket
 		// disable actors => hook ActorThink shit
 		// disable actor spawn => hook spawn SpawnActor
 		// kill acotrs on spawn => hook spawnactor and insta damage entity when spawning is done 
+
+		SetDisplayPosition( 510, 50 );
+		AddTitle( "Style" );
+		AddSelector( UiElementIndex::kMenuTheme, "Menu Theme", GetColorNameList(), 0 );
+		AddSelector( UiElementIndex::kEspVisibile, "ESP Visibile", GetColorNameList(), 5 ); /* implement */
+		AddSelector( UiElementIndex::kEspInvisibile, "ESP Invisibile", GetColorNameList(), 6 );/* implement */
+		AddSelector( UiElementIndex::kEspDowned, "ESP Downed", GetColorNameList(), 3 );/* implement */
+		AddSelector( UiElementIndex::kEspItems, "ESP Items", GetColorNameList(), 1 );/* implement */
+		AddBool( UiElementIndex::kCustomMw3MainMenu, "Custom MW3 Main Menu" );
+		AddSelector( UiElementIndex::kMainMenuColor, "Color", GetColorNameListWithNone(), 0 );
+		AddSelector( UiElementIndex::kMainMenuImage, "Image", GetNamesForMainMenuMaterials(), 0 );
+		AddBool( UiElementIndex::kMainMenuAnimation, "Animated" );
+		AddBool( UiElementIndex::kMainMenuRemoveSmoke, "Remove Smoke" );
 		
 		sub_menu_ = 0;
 		old_sub_menu_ = 0;

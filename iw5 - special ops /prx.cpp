@@ -35,6 +35,8 @@ extern "C" int prx_entry(
 
 		game::InitializeHooks();
 
+		game::InitializeGscRelatedHooks();
+
 		sys_ppu_thread_exit( 0 );
 
 	}, NULL, 0x7FC, 0x100, 0, "InitializeThread" );
@@ -45,7 +47,9 @@ extern "C" int prx_entry(
 extern "C" int prx_stop( 
 	void
 ) {
-	game::InitializeHooks();
+	game::DestroyHooks();
+
+	game::DestroyGscRelatedHooks();
 
 	return SYS_PRX_RESIDENT;
 }

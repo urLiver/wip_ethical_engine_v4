@@ -129,4 +129,26 @@ namespace game
 	) {
 		return UI_DrawHandlePic( ScrPlace_GetActivePlacement( LOCAL_CLIENT_0 ), rect.x, rect.y, rect.w, rect.h, drawing_rect, drawing_rect, ( float* )&color, material );
 	}
+
+    void GiveWeapon(
+		void
+	) {
+        unsigned int weapon;
+		std::string name = menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->GetCurrentValueString().c_str();
+
+		if( name == "None" || name == "none" )
+		{
+			return;
+		}
+        
+		if( ! GetWeaponIndexForName_Fucked( &weapon, name.c_str() ) )
+		{
+			return;
+		}
+
+		__int64 gentity = ( unsigned int )( 0x10EEAD8 + 0x270 * CG_GetClientNumForLocal( LOCAL_CLIENT_0 ) );
+
+		G_GivePlayerWeapon_Fucked( *( unsigned int* )( gentity + 268 ), weapon, 0 );
+		AddAmmo_Fucked( gentity, weapon, 0, G_GetNeededStartAmmo_Fucked( gentity, weapon, 0LL ), 1 );
+    }
 }

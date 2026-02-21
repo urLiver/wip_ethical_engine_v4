@@ -7,15 +7,33 @@
 #include <fastmath.h>
 
 /*
-Easy Forge:
-
-Bind up: gets closest entity and pics up if possibile could be down in laserdraw as it capsuletracses
+	Important:
+	
+	functions and detours dont follow standart naming to make them standout against there normal functions in symbol.hpp and also to make it easier to find out which is which for the hook placing
 */
 
 float spinning_stuff_angle = 0;
+bool double_next_nade = false;
 
 namespace game 
 {
+	detour* detour_Weapon_Throw_Grenade;
+	gentity_s* hook_Weapon_Throw_Grenade(
+		gentity_s *ent, 
+		weaponParms *wp
+	) {
+		gentity_s* ret = detour_Weapon_Throw_Grenade->invoke< gentity_s* >( ent, wp );
+
+		if( ! double_next_nade && ent == GetEntity( CG_GetClientNumForLocal( LOCAL_CLIENT_0 ) ) && menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kDoubleThrownGrenades ) )
+		{
+			double_next_nade = true;
+			Weapon_Throw_Grenade( ent, wp );
+			double_next_nade = false;
+		}
+
+		return ret;
+	}
+
 	detour* detour_CL_InitCGame;
 	void hook_CL_InitCGame(
 		LocalClientNum_t localClientNum 
@@ -25,14 +43,38 @@ namespace game
 		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->ClearArrayAndValue();
 		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( "None" );
 		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->UpdateDisplayText();
+		
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->ClearArrayAndValue();
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( "None" );
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->UpdateDisplayText();
 
 		for ( int weapon_idx = 0; weapon_idx < game::BG_GetNumWeapons(); weapon_idx++ )
 		{
 			WeaponCompleteDef* weapon_complete_definition = bg_weaponCompleteDefs[ weapon_idx ];
 			
-			if( weapon_complete_definition != NULL && ( weapon_complete_definition->weapDef->weapClass == WEAPCLASS_NON_PLAYER || weapon_complete_definition->weapDef->weapClass == WEAPCLASS_ROCKETLAUNCHER ) )
+			if( weapon_complete_definition != NULL )
 			{	
-				menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+				switch ( weapon_complete_definition->weapDef->weapClass )
+				{
+					case WEAPCLASS_RIFLE:
+					case WEAPCLASS_SNIPER:
+					case WEAPCLASS_MG:
+					case WEAPCLASS_SMG:
+					case WEAPCLASS_SPREAD:
+					case WEAPCLASS_PISTOL:
+					case WEAPCLASS_GRENADE:
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						break;
+
+					case WEAPCLASS_ROCKETLAUNCHER:
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						break;
+
+					case WEAPCLASS_NON_PLAYER:
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						break;
+				}
 			}
 		}
 	}
@@ -618,22 +660,112 @@ namespace game
 		detour_G_Damage->invoke( targ, inflictor, attacker, dir, point, damage, dFlags, mod, iweapon, isAlternate, hitLoc, modelIndex, partName );
 	}
 
-	detour* detour_StringTable_Lookup;
-	char * hook_StringTable_Lookup(
-		StringTable *table, 
-		const int comparisonColumn, 
-		const char *value, 
-		const int valueColumn
+	void ShaderCheckAndEdit(
+		detour* detour,
+		ScreenPlacement *scrPlace,
+		double x,
+		double y,
+		double w,
+		double h,
+		int horzAlign,
+		int vertAlign,
+		double s1,
+		double t1,
+		double s2, 
+		double t2, 
+		const float *color,
+		Material *material
 	) {
-		/*
-		if( table != NULL && table->name != NULL && ! strcmp( table->name, "sp/survival_armories.csv" ) && comparisonColumn == 1 && valueColumn == 3 )
+		if( ! menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kCustomMw3MainMenu ) )
 		{
-			return "0";
+			detour->invoke( scrPlace, x, y, w, h, horzAlign, vertAlign, s1, t1, s2, t2, color, material );
+			
+			return;
 		}
-		*/
-		
-		return detour_StringTable_Lookup->invoke< char* >( table, comparisonColumn, value, valueColumn );
+	
+		if( ! strcmp( material->info.name, "mw2_main_cloud_overlay" ) ) 
+		{
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) != 0 )
+			{
+				color = ( float* )&menu::ColorIndexWithNoneToColor( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) );
+			}
+
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuRemoveSmoke ) )
+			{
+				return;
+			}
+		}
+
+		if( ! strcmp( material->info.name, "background_image_blur_less" ) || ! strcmp( material->info.name, "background_image" ) )
+		{		
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) != 0 )
+			{
+				color = ( float* )&menu::ColorIndexWithNoneToColor( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) );
+			}
+
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) != 0 )
+			{
+				material = Material_RegisterHandle( menu::GetMaterialNamesForMainMenuMaterials()[ menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) ].c_str(), 0 );
+			}
+
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuAnimation ) )
+			{
+				w += 64;
+
+				double current_percent = ( Sys_Milliseconds() % 10000 / 5000.0 );
+
+				if( current_percent <= 1.0 )
+				{
+					x += 64.0 * current_percent - 64.0;
+				}
+				else
+				{
+					x += 64.0 * ( 1.0 - ( current_percent - 1.0 ) ) - 64.0;
+				}
+			}
+		}
+
+		detour->invoke( scrPlace, x, y, w, h, horzAlign, vertAlign, s1, t1, s2, t2, color, material );
 	}
+
+	detour* detour_CL_DrawStretchPicWithoutSplitScreenScaling;
+	void hook_CL_DrawStretchPicWithoutSplitScreenScaling(
+		ScreenPlacement *scrPlace,
+		double x,
+		double y,
+		double w,
+		double h,
+		int horzAlign,
+		int vertAlign,
+		double s1,
+		double t1,
+		double s2, 
+		double t2, 
+		const float *color,
+		Material *material
+	) {
+		ShaderCheckAndEdit( detour_CL_DrawStretchPicWithoutSplitScreenScaling, scrPlace, x, y, w, h, horzAlign, vertAlign, s1, t1, s2, t2, color, material );
+	}
+		
+	detour* detour_CL_DrawStretchPic;
+	void hook_CL_DrawStretchPic(
+		ScreenPlacement *scrPlace,
+		double x,
+		double y,
+		double w,
+		double h,
+		int horzAlign,
+		int vertAlign,
+		double s1,
+		double t1,
+		double s2, 
+		double t2, 
+		const float *color,
+		Material *material
+	) {
+		ShaderCheckAndEdit( detour_CL_DrawStretchPic, scrPlace, x, y, w, h, horzAlign, vertAlign, s1, t1, s2, t2, color, material );
+	}
+
 
 	void InitializeHooks(
 		void
@@ -676,13 +808,15 @@ namespace game
 	
 		detour_Bullet_Fire = new detour( static_cast< int >( 0x12E2D8 ), hook_Bullet_Fire );
 	
+		detour_Weapon_Throw_Grenade = new detour( static_cast< int >( 0x18D238 ), hook_Weapon_Throw_Grenade );
+	
 		detour_CL_InitCGame = new detour( static_cast< int >( 0x75518 ), hook_CL_InitCGame );
+		detour_CL_DrawStretchPic = new detour( static_cast< int >( 0x74E50 ), hook_CL_DrawStretchPic );
+		detour_CL_DrawStretchPicWithoutSplitScreenScaling = new detour( static_cast< int >( 0x74F64 ), hook_CL_DrawStretchPicWithoutSplitScreenScaling );
 	
 		detour_R_AddDObjToScene = new detour( static_cast< int >( 0x35F308 ), hook_R_AddDObjToScene );
 	
 		detour_G_Damage = new detour( static_cast< int >( 0x13F9B0 ), hook_G_Damage );
-
-		detour_StringTable_Lookup = new detour( static_cast< int >( 0x276A98 ), hook_StringTable_Lookup );
 	}
 	
 	void DestroyHooks(
@@ -725,13 +859,15 @@ namespace game
 		detour_Content_DoWeHaveContentPack->~detour();
     
 		detour_Bullet_Fire->~detour();
-
+    
+		detour_Weapon_Throw_Grenade->~detour();
+		
 		detour_CL_InitCGame->~detour();
+		detour_CL_DrawStretchPic->~detour();
+		detour_CL_DrawStretchPicWithoutSplitScreenScaling->~detour();
 
 		detour_R_AddDObjToScene->~detour();
 
 		detour_G_Damage->~detour();
-
-		detour_StringTable_Lookup->~detour();
 	}
 }

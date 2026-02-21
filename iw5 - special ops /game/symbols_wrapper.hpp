@@ -95,4 +95,8 @@ namespace game
 		Material* material,
 		DrawingRect drawing_rect = DrawingRect::kCenterScreenRect
 	);
+
+    void GiveWeapon(
+		void
+	);
 }

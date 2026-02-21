@@ -6,6 +6,57 @@
 
 namespace menu 
 {
+	typedef enum UiElementIndex : int
+	{
+		kInfiniteDamage,
+		kWeaponFireType,
+		kNoSpread,
+		kNoBob,
+		kNoSway,
+		kNoRecoil,
+		kNoShootingCooldown,
+		kInstantReload,
+		kBottomlessClip,
+		kAlwaysArmorPiercing,
+		kUnblockBlockedProne,
+		kOnlyBoltAction,
+		kDisableFroozenByWeapon,
+		kAkimboPistols,
+		kFireGrenades,
+		kGiveWeapon,
+		
+		// Rendering
+
+		kGodMode,
+		kMovementType,
+		kMovementTypeBind,
+		kNoFallDamage,
+		kInfiniteStamina,
+		kMovementSpeed,
+		kBackflip,
+		kDoubleThrownGrenades,
+
+		kContentPack,
+		kSpinItems,
+		kSpinWorld,
+		kDontUseCash,
+
+		kMenuTheme,
+
+		kEspVisibile,
+		kEspInvisibile,
+		kEspDowned,
+		kEspItems,
+		
+		kCustomMw3MainMenu,
+		kMainMenuColor,
+		kMainMenuImage,
+		kMainMenuAnimation,
+		kMainMenuRemoveSmoke,
+
+		kLastElementIndex
+	};
+
 	struct rect
 	{
 		public:
@@ -50,15 +101,11 @@ namespace menu
 			float b;
 			float a;
 			
-			rgba(
-				void 
-			) { };
-
 			rgba( 
-				float r, 
-				float g, 
-				float b,
-				float a 
+				float r = 0.0, 
+				float g = 0.0, 
+				float b = 0.0,
+				float a = 0.0 
 			): r( r ), g( g ), b( b ), a( a ) { };
 	};
 

@@ -9,40 +9,6 @@
 
 namespace menu 
 {
-	typedef enum UiElementIndex : int
-	{
-		kInfiniteDamage,
-		kWeaponFireType,
-		
-		kNoSpread,
-		kNoBob,
-		kNoSway,
-		kNoRecoil,
-		kNoShootingCooldown,
-		kInstantReload,
-		kBottomlessClip,
-		kAlwaysArmorPiercing,
-		kUnblockBlockedProne,
-		kOnlyBoltAction,
-		kDisableFroozenByWeapon,
-		kAkimboPistols,
-		kFireGrenades,
-
-		kGodMode,
-		kMovementType,
-		kMovementTypeBind,
-		kNoFallDamage,
-		kInfiniteStamina,
-		kMovementSpeed,
-		kBackflip,
-
-		kContentPack,
-		kSpinItems,
-		kSpinWorld,
-
-		kLastElementIndex
-	};
-
 	class ui
 	{
 		public:

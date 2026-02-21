@@ -1,5 +1,7 @@
 #pragma once
 
+#include "structs.hpp"
+
 namespace menu 
 {
 	#define PAD_LEFT ( 1 << 7 )
@@ -20,9 +22,32 @@ namespace menu
 	#define PAD_SELECT ( 1 << 0 )
 
 	#define MATH_CLAMP( value, min, max )  ( ( ( value ) > ( max ) ) ? ( max ) : ( ( ( value ) < ( min ) ) ? ( min ) : ( value ) ) )
+	
+	rgba ColorIndexToColor( 
+		int color_index
+	);
+	
+	std::vector< std::string > GetColorNameList( 
+		void
+	);
+
+	rgba ColorIndexWithNoneToColor( 
+		int color_index 
+	);
+
+	std::vector< std::string > GetColorNameListWithNone( 
+		void
+	);
+
+	std::vector< std::string > GetNamesForMainMenuMaterials( 
+		void
+	);
+
+	std::vector< std::string > GetMaterialNamesForMainMenuMaterials( 
+		void
+	);
 }
 
-#include "structs.hpp"
 #include "assets.hpp"
 #include "ui_components.hpp"
 #include "ui.hpp"

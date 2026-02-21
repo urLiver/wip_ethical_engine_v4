@@ -4,6 +4,12 @@
 
 #define WEAK __declspec( selectany )
 
+/*
+	Important:
+	
+	Functions ending on _Fucked dont follow the standard naming to make them stand out as those are function not using types in names as somehow that fucks the calling up
+*/
+
 namespace game
 {
 	WEAK libpsutil::symbol< bool ( LocalClientNum_t localClientNum )> CL_IsLocalClientInGame{ 0x81658 };
@@ -30,8 +36,18 @@ namespace game
     WEAK libpsutil::symbol< unsigned int ( const char *str, unsigned int user ) > SL_GetString{ 0x229078 };
 	WEAK libpsutil::symbol< int ( playerState_s *ps, const int gametime ) > PM_GetSprintLeft{ 0x2A4350 };
 	WEAK libpsutil::symbol< int ( playerState_s *ps ) > BG_GetMaxSprintTime{ 0x2A2EC8 };
+	WEAK libpsutil::symbol< gentity_s* ( gentity_s *ent, weaponParms *wp ) > Weapon_Throw_Grenade{ 0x18D238 };
+    WEAK libpsutil::symbol< void ( playerState_s* ent, Weapon weapon, int altModelIndex ) > G_GivePlayerWeapon{ 0x18E3BC };
+    WEAK libpsutil::symbol< void ( gentity_s *ent, Weapon weapon, bool isAlternate, int count, int fillClip ) > Add_Ammo{ 0x145B34 };
+	
+	WEAK libpsutil::symbol< __int64 ( unsigned int*, const char* ) > GetWeaponIndexForName_Fucked{ 0x18E82C };
+	WEAK libpsutil::symbol< __int64 ( __int64 a1, __int64 a2, unsigned int a3 ) > G_GivePlayerWeapon_Fucked{ 0x18E3BC };
+	WEAK libpsutil::symbol< __int64 ( __int64 a1, unsigned int a2, unsigned int a3, __int64 a4, int a5 ) > AddAmmo_Fucked{ 0x145B34 };
+	WEAK libpsutil::symbol< __int64 ( __int64 a1, int a2, unsigned int a3 ) > G_GetNeededStartAmmo_Fucked{ 0x133FCC };
+
 
     WEAK WeaponDef** bg_weaponDefs = reinterpret_cast<WeaponDef**>(0x1EC8D44);
     WEAK WeaponCompleteDef** bg_weaponCompleteDefs = reinterpret_cast<WeaponCompleteDef**>(0x1EC8984);
 }
-// Actor_FirstActor uses a team_t 
+// Actor_FirstActor uses a team_t
+// 
