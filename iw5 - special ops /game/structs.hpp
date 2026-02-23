@@ -4577,6 +4577,12 @@ namespace game
 	  DvarLimits domain;
 	  dvar_t *hashNext;
 	};
+	
+	struct dvar_t_unfilled
+	{
+		char pad[ 0x7 ];
+		DvarValue current;
+	};
 
 	struct StaticDvar
 	{
@@ -8159,6 +8165,13 @@ namespace game
 	  __int32 columnCount;
 	  __int32 rowCount;
 	  StringTableCell * values;
+	};
+
+	struct FrameInfo
+	{
+	  void *pExceptionObject;
+	  void (__cdecl *pmfnUnwind)();
+	  FrameInfo *pNext;
 	};
 
 	#pragma pack(pop)

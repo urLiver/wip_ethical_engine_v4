@@ -44,10 +44,6 @@ namespace game
 	WEAK libpsutil::symbol< __int64 ( __int64 a1, __int64 a2, unsigned int a3 ) > G_GivePlayerWeapon_Fucked{ 0x18E3BC };
 	WEAK libpsutil::symbol< __int64 ( __int64 a1, unsigned int a2, unsigned int a3, __int64 a4, int a5 ) > AddAmmo_Fucked{ 0x145B34 };
 	WEAK libpsutil::symbol< __int64 ( __int64 a1, int a2, unsigned int a3 ) > G_GetNeededStartAmmo_Fucked{ 0x133FCC };
-
-
-    WEAK WeaponDef** bg_weaponDefs = reinterpret_cast<WeaponDef**>(0x1EC8D44);
-    WEAK WeaponCompleteDef** bg_weaponCompleteDefs = reinterpret_cast<WeaponCompleteDef**>(0x1EC8984);
 }
 // Actor_FirstActor uses a team_t
 // 

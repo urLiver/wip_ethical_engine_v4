@@ -25,7 +25,8 @@ namespace menu
 		kFireGrenades,
 		kGiveWeapon,
 		
-		// Rendering
+		kFieldOfView,
+		kLeftHand,
 
 		kGodMode,
 		kMovementType,

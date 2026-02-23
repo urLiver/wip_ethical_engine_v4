@@ -40,13 +40,13 @@ namespace game
 	) {
 		detour_CL_InitCGame->invoke( localClientNum );
 		
-		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->ClearArrayAndValue();
-		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( "None" );
-		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->UpdateDisplayText();
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kFireGrenades )->ClearArrayAndValue();
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( "None" );
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kFireGrenades )->UpdateDisplayText();
 		
-		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->ClearArrayAndValue();
-		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( "None" );
-		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->UpdateDisplayText();
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kGiveWeapon )->ClearArrayAndValue();
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( "None" );
+		menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kGiveWeapon )->UpdateDisplayText();
 
 		for ( int weapon_idx = 0; weapon_idx < game::BG_GetNumWeapons(); weapon_idx++ )
 		{
@@ -63,16 +63,16 @@ namespace game
 					case WEAPCLASS_SPREAD:
 					case WEAPCLASS_PISTOL:
 					case WEAPCLASS_GRENADE:
-						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
 						break;
 
 					case WEAPCLASS_ROCKETLAUNCHER:
-						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
-						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kGiveWeapon )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
 						break;
 
 					case WEAPCLASS_NON_PLAYER:
-						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
+						menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kFireGrenades )->AddArrayElement( std::string( weapon_complete_definition->szInternalName ) );
 						break;
 				}
 			}
@@ -93,7 +93,7 @@ namespace game
 		if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kFireGrenades ) != 0 && attacker == GetEntity( CG_GetClientNumForLocal( LOCAL_CLIENT_0 ) ) )
 		{
 			Weapon weapon;
-			G_GetWeaponForName( &weapon, menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kFireGrenades )->GetCurrentValueString().c_str() );
+			G_GetWeaponForName( &weapon, menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kFireGrenades )->GetCurrentValueString().c_str() );
 
 			wp->weapon = weapon;
 			wp->isAlternate = false;
@@ -451,29 +451,6 @@ namespace game
 		}
 	}
 
-	detour* detour_Jump_ApplySlowdown;
-	void hook_Jump_ApplySlowdown( 
-		playerState_s *ps 
-	) {
-		if ( ps->pm_time <= 1800 )
-		{
-			if ( ! ps->pm_time )
-			{
-				ps->pm_time = 1800;
-
-				if ( ps->origin[ 2 ] >= ( ps->jumpOriginZ + 18.0f ) )
-				{
-					ps->pm_time = 1200;
-				}
-			}
-		}
-		else
-		{
-			ps->pm_flags &= 0xFFFFDFFF;
-			ps->jumpOriginZ = 0.0;
-		}
-	}
-	
 	detour* detour_PM_GetSprintLeft;
 	int hook_PM_GetSprintLeft(
 		playerState_s *ps, 
@@ -541,8 +518,8 @@ namespace game
 		
 		if ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kBackflip ) )
 		{
-			*( float* )( *( int* )0x1EC86FC + 8 ) = 360.0f;
-			*( float* )( *( int* )0x1EC86F8 + 8 ) = 360.0f;
+			dvar_table.Get( "player_view_pitch_up" )->current.value = 360.0f;
+			dvar_table.Get( "player_view_pitch_down" )->current.value = 360.0f;
 		}
 
 		switch( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMovementType ) )
@@ -571,8 +548,8 @@ namespace game
 	end:
 		detour_PmoveSingle->invoke( pm );
 
-		*( float* )( *( int* )0x1EC86FC + 8 ) = 70.0;
-		*( float* )( *( int* )0x1EC86F8 + 8 ) = 70.0;
+		dvar_table.Get( "player_view_pitch_up" )->current.value = 70.0f;
+		dvar_table.Get( "player_view_pitch_down" )->current.value = 70.0f;
 	}
 
 	detour* detour_Content_DoWeHaveContentPack;
@@ -705,7 +682,7 @@ namespace game
 
 			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) != 0 )
 			{
-				material = Material_RegisterHandle( menu::GetMaterialNamesForMainMenuMaterials()[ menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) ].c_str(), 0 );
+				material = Material_RegisterHandle( menu::main_menu_materials[ menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) ], 0 );
 			}
 
 			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuAnimation ) )
@@ -766,7 +743,22 @@ namespace game
 		ShaderCheckAndEdit( detour_CL_DrawStretchPic, scrPlace, x, y, w, h, horzAlign, vertAlign, s1, t1, s2, t2, color, material );
 	}
 
+	detour* detour_Dvar_RegisterVariant;
+	dvar_t_unfilled *hook_Dvar_RegisterVariant(
+		const char *dvarName, 
+		char type, 
+		unsigned __int16 flags, 
+		DvarValue *value, 
+		DvarLimits *domain, 
+		const char *description
+	) {
+		dvar_t_unfilled* ret = detour_Dvar_RegisterVariant->invoke< dvar_t_unfilled* >( dvarName, type, flags, value, domain, description );
+		
+		dvar_table.Insert( dvarName, ret );
 
+		return ret;
+	}
+	
 	void InitializeHooks(
 		void
 	) {
@@ -800,8 +792,6 @@ namespace game
 		detour_PM_GetSprintLeft = new detour( static_cast< int >( 0x2A4350 ), hook_PM_GetSprintLeft );
 		detour_PM_Accelerate = new detour( static_cast< int >( 0x2A6278 ), hook_PM_Accelerate );
 
-		detour_Jump_ApplySlowdown = new detour( static_cast< int >( 0x29CAA0 ), hook_Jump_ApplySlowdown );
-
 		detour_PmoveSingle = new detour( static_cast< int >( 0x2AB640 ), hook_PmoveSingle );
 
 		detour_Content_DoWeHaveContentPack = new detour( static_cast< int >( 0x1D30F0 ), hook_Content_DoWeHaveContentPack );
@@ -817,6 +807,8 @@ namespace game
 		detour_R_AddDObjToScene = new detour( static_cast< int >( 0x35F308 ), hook_R_AddDObjToScene );
 	
 		detour_G_Damage = new detour( static_cast< int >( 0x13F9B0 ), hook_G_Damage );
+	
+		detour_Dvar_RegisterVariant = new detour( static_cast< int >( 0x27BD68 ), hook_Dvar_RegisterVariant );
 	}
 	
 	void DestroyHooks(
@@ -852,8 +844,6 @@ namespace game
 		detour_PM_GetSprintLeft->~detour();
 		detour_PM_Accelerate->~detour();
 
-		detour_Jump_ApplySlowdown->~detour();
-
 		detour_PmoveSingle->~detour();
     
 		detour_Content_DoWeHaveContentPack->~detour();
@@ -869,5 +859,7 @@ namespace game
 		detour_R_AddDObjToScene->~detour();
 
 		detour_G_Damage->~detour();
+
+		detour_Dvar_RegisterVariant->~detour();
 	}
 }

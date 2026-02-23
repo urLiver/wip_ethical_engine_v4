@@ -84,6 +84,94 @@ namespace menu
 		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 ), GetFont( FontNameList::kFontSmallFont ), 0.225, GetColorFromIndex( color_index_ ), rgba( 0.0, animation_selection_, 0.0, 1.0 ), 0, 0, 0, 0, 0, 0, game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentCenter, game::TextStyle::kStyleDropShadow );
 	}
 	
+	void ui_selector_vector::OnClick(
+		void
+	) {
+		if( on_click_ != NULL )
+		{
+			on_click_();
+		}
+	}
+	
+	void ui_selector_vector::OnIncrease(
+		void
+	) {
+		value_++;
+
+		if( value_ >= value_strings_.size() )
+		{
+			value_ = 0;
+		}
+		
+		animation_selection_ = 0.0;
+
+		AddAnimationDouble( 200, animation_selection_, 2.0 );
+		
+		display_value_text_ = std::string( "< " ).append( value_strings_[ value_ ] ).append( " >" );
+
+		if( on_change_ != NULL )
+		{
+			on_change_();
+		}
+	}
+		
+	void ui_selector_vector::OnDecrease(
+		void
+	) {
+		value_--;
+
+		if( value_ < 0 )
+		{
+			value_ = value_strings_.size() - 1;
+		}
+		
+		animation_selection_ = 0.0;
+
+		AddAnimationDouble( 200, animation_selection_, 2.0 );
+		
+		display_value_text_ = std::string( "< " ).append( value_strings_[ value_ ] ).append( " >" );
+
+		if( on_change_ != NULL )
+		{
+			on_change_();
+		}
+	}
+
+	void ui_selector_vector::OnRender(
+		void
+	) {
+		static int combined_height = ( game::wrapper_UI_TextHeight( GetFont( FontNameList::kFontSmallFont ), 0.225 ) + game::wrapper_UI_TextHeight( GetFont( FontNameList::kFontSmallFont ), 0.2 ) ) / 2;
+
+		double alpha = menu_ui.text_color.a - ( animation_selection_ > 1.0 ? ( 1.0 - ( animation_selection_ - 1.0 ) ) : animation_selection_ );
+		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 - combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.225, GetColorFromIndex( color_index_ ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentTop, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawText( display_value_text_.c_str(), point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 + combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.2, rgba( 1.0, 1.0, 1.0, alpha ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentBottom, game::TextStyle::kStyleDropShadow );
+	}
+
+	void ui_selector_vector::AddArrayElement(
+		std::string string
+	) {
+		value_strings_.push_back( string );
+	}
+
+	void ui_selector_vector::ClearArrayAndValue(
+		void
+	) {
+		value_strings_.clear();
+		value_ = 0;
+	}
+	
+	void ui_selector_vector::UpdateDisplayText(
+		void
+	) {
+		display_value_text_ = std::string( "< " ).append( value_strings_[ value_ ] ).append( " >" );
+	}
+
+	std::string ui_selector_vector::GetCurrentValueString(
+		void
+	) {
+		return value_strings_[ value_ ];
+	}
+
 	void ui_selector::OnClick(
 		void
 	) {
@@ -98,7 +186,7 @@ namespace menu
 	) {
 		value_++;
 
-		if( value_ >= value_strings_.size() )
+		if( value_ >= value_string_size_ )
 		{
 			value_ = 0;
 		}
@@ -122,7 +210,7 @@ namespace menu
 
 		if( value_ < 0 )
 		{
-			value_ = value_strings_.size() - 1;
+			value_ = value_string_size_ - 1;
 		}
 		
 		animation_selection_ = 0.0;
@@ -145,19 +233,6 @@ namespace menu
 		double alpha = menu_ui.text_color.a - ( animation_selection_ > 1.0 ? ( 1.0 - ( animation_selection_ - 1.0 ) ) : animation_selection_ );
 		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 - combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.225, GetColorFromIndex( color_index_ ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentTop, game::TextStyle::kStyleDropShadow );
 		game::wrapper_UI_DrawText( display_value_text_.c_str(), point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 + combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.2, rgba( 1.0, 1.0, 1.0, alpha ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentBottom, game::TextStyle::kStyleDropShadow );
-	}
-
-	void ui_selector::AddArrayElement(
-		std::string string
-	) {
-		value_strings_.push_back( string );
-	}
-
-	void ui_selector::ClearArrayAndValue(
-		void
-	) {
-		value_strings_.clear();
-		value_ = 0;
 	}
 	
 	void ui_selector::UpdateDisplayText(

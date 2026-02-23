@@ -144,11 +144,62 @@ namespace menu
 				void
 			) override;
 	};
-
+	
 	class ui_selector : public ui_element
 	{
 		public:
 			ui_selector( 
+				const char* display_text,
+				int default_value,
+				const char** value_strings,
+				size_t value_string_size,
+				void( *on_click )() = NULL,
+				void( *on_change )() = NULL
+			): ui_element( display_text, default_value, on_click, on_change ), value_strings_( value_strings ), value_string_size_( value_string_size ) {
+				rect_.h = 26.0;
+				rect_.w = 88.0;
+
+				display_value_text_ = std::string( "< " ).append( value_strings[ default_value ] ).append( " >" );
+
+				SetDisplayPosition( rect_.x, rect_.y + rect_.h );
+			};
+
+			void OnClick(
+				void
+			) override;
+	
+			void OnIncrease(
+				void
+			) override;
+		
+			void OnDecrease(
+				void
+			) override;
+
+			void OnRender(
+				void
+			) override;
+
+			void UpdateDisplayText(
+				void
+			);
+
+			std::string GetCurrentValueString(
+				void
+			);
+
+		private:
+			std::string display_value_text_;
+
+			const char** value_strings_;
+
+			size_t value_string_size_;
+	};
+
+	class ui_selector_vector : public ui_element
+	{
+		public:
+			ui_selector_vector( 
 				const char* display_text,
 				int default_value,
 				std::vector< std::string > value_strings,

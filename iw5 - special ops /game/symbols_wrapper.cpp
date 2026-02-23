@@ -134,7 +134,7 @@ namespace game
 		void
 	) {
         unsigned int weapon;
-		std::string name = menu::menu_ui.GetKeyElementByIndex< menu::ui_selector >( menu::UiElementIndex::kGiveWeapon )->GetCurrentValueString().c_str();
+		std::string name = menu::menu_ui.GetKeyElementByIndex< menu::ui_selector_vector >( menu::UiElementIndex::kGiveWeapon )->GetCurrentValueString().c_str();
 
 		if( name == "None" || name == "none" )
 		{

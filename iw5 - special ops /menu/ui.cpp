@@ -254,8 +254,26 @@ namespace menu
 
 		scroll_++;
 	}
-
+	
 	void ui::AddSelector( 
+		UiElementIndex index,
+		const char* display_text,
+		const char** value_strings,
+		size_t value_string_size,
+		int default_value,
+		void( *on_click )(),
+		void( *on_change )()
+	) {
+		point keys( sub_menu_, scroll_ );
+
+		ui_element_keys_[ index ] =  keys;
+
+		ui_elements_[ keys.x ][ keys.y ] = new ui_selector( display_text, default_value, value_strings, value_string_size, on_click, on_change );
+
+		scroll_++;
+	}
+
+	void ui::AddVectorSelector( 
 		UiElementIndex index,
 		const char* display_text,
 		std::vector< std::string > value_strings,
@@ -267,7 +285,7 @@ namespace menu
 
 		ui_element_keys_[ index ] =  keys;
 
-		ui_elements_[ keys.x ][ keys.y ] = new ui_selector( display_text, default_value, value_strings, on_click, on_change );
+		ui_elements_[ keys.x ][ keys.y ] = new ui_selector_vector( display_text, default_value, value_strings, on_click, on_change );
 
 		scroll_++;
 	}
@@ -302,7 +320,7 @@ namespace menu
 	
 		SetDisplayPosition( 30, 50 );
 		AddTitle( "Weapon" );
-		AddSelector( UiElementIndex::kWeaponFireType, "Weapon Fire Type", { "Default", "Single Fire", "Burst Fire ( 2x )", "Burst Fire ( 3x )", "Burst Fire ( 4x )", "Full Auto" } );
+		AddSelector( UiElementIndex::kWeaponFireType, "Weapon Fire Type", weapon_fire_types, weapon_fire_types_size );
 		AddBool( UiElementIndex::kInfiniteDamage, "One Shots" );
 		AddBool( UiElementIndex::kNoSpread, "No Spread" );
 		AddBool( UiElementIndex::kNoBob, "No Bob" );
@@ -316,52 +334,51 @@ namespace menu
 		AddBool( UiElementIndex::kUnblockBlockedProne, "Unblock blocked Prone" );
 		AddBool( UiElementIndex::kOnlyBoltAction, "Only Bolt Action" );
 		AddBool( UiElementIndex::kAkimboPistols, "Akimbo Pistols" );
-		AddSelector( UiElementIndex::kFireGrenades, "Fire Grenades", { "None" } );
-		AddSelector( UiElementIndex::kGiveWeapon, "Give Weapon", { "None" }, 0, game::GiveWeapon );
+		AddVectorSelector( UiElementIndex::kFireGrenades, "Fire Grenades", { "None" } );
+		AddVectorSelector( UiElementIndex::kGiveWeapon, "Give Weapon", { "None" }, 0, game::GiveWeapon );
 
 		SetDisplayPosition( 150, 50 );
 		AddTitle( "Rendering" );
-		// FOV
-		// Left Hand
+		// AddSelector( UiElementIndex::kFieldOfView, "Field of View", field_of_view_values, field_of_view_values_size ); // instead of function uses hooks
+		// AddBool( UiElementIndex::kLeftHand, "Left Hand" );
 		// Actor ESP
 		// ESP when Downed
 		// Dog ESP
 		// Item ESP
 		// Nade ESP
-		// Local
-		// Custom Radar
-		// Fullbright
-		// Trippy Mode 
-		// Impact Markers
-		// Tracers
-		// Kill Effect
-		// Trails
-		// Slenderman ( make enemy model talls asf )
-		// Remove Bloodoverlay => hook CL_Drawstrecthpic and do 
+		// Local ( just colored hands and viewmodel )
+		// Information ( Ping, FPS, Actor Count, Temps again top right as there is nothing that blocks it view wise )
+		// Custom Radar ( replaces normal ones, more clean style wise )
+		// Fullbright ( idk but increases fps so )
+		// Trippy Mode ( red but strenght can be changed ( level 1, 2, 3 ) )
+		// Impact Markers ( same as on aw, 2d x or 3d box )
+		// Tracers ( just normal line traces )
+		// Kill Effect ( unsure but spawning an fx on actor death could be cool such as the money drop fx )
+		// Trails ( thinking about playing the javelin or missile trace thing on the boots )
+		// Slenderman ( make enemy model talls asf if possibile )
+		// laser
+		// better laser
+		// rainbow laser
 
 		SetDisplayPosition( 270, 50 );
 		AddTitle( "Player" );
 		AddBool( UiElementIndex::kGodMode, "God Mode" );
-		AddSelector( UiElementIndex::kMovementType, "Movement Type", { "Default", "No-Clip", "Ufo", "Walk on Air" } );
-		AddSelector( UiElementIndex::kMovementTypeBind, "Bind ( \u0016 )", { "Default", "No-Clip", "Ufo", "Walk on Air" } );
+		AddSelector( UiElementIndex::kMovementType, "Movement Type", movement_types, movement_types_size );
+		AddSelector( UiElementIndex::kMovementTypeBind, "Bind ( \u0016 )", movement_types, movement_types_size );
 		AddBool( UiElementIndex::kNoFallDamage, "No Fall Damage" );
 		AddBool( UiElementIndex::kInfiniteStamina, "Infinite Stamina" );
-		AddSelector( UiElementIndex::kMovementSpeed, "Movement Speed", { "Default", "x2", "x3", "x4" } );
+		AddSelector( UiElementIndex::kMovementSpeed, "Movement Speed", movement_speeds, movement_speeds_size );
 		AddBool( UiElementIndex::kBackflip, "Backflip" );
 		AddBool( UiElementIndex::kDoubleThrownGrenades, "Double Thrown Grenades" );
 		
 		SetDisplayPosition( 390, 50 );
 		AddTitle( "Misc" );
-		AddSelector( UiElementIndex::kContentPack, "Content Packs", { "Default", "Chaos Mods", "All" } );
+		AddSelector( UiElementIndex::kContentPack, "Content Packs", content_packs, content_packs_size );
 		AddBool( UiElementIndex::kSpinItems, "Spin Items" );
 		AddBool( UiElementIndex::kSpinWorld, "Spin World" );
 		AddBool( UiElementIndex::kDontUseCash, "Dont use Cash" );
-		// Ragdoll Gravity ( Default and then up too 800 or -800 )
 		// spoofcamo
 		// Weapon material
-		// laser
-		// better laser
-		// rainbow laser
 		// triggerbot
 		// anti aim
 		// fakelag
@@ -377,19 +394,21 @@ namespace menu
 
 		SetDisplayPosition( 510, 50 );
 		AddTitle( "Style" );
-		AddSelector( UiElementIndex::kMenuTheme, "Menu Theme", GetColorNameList(), 0 );
-		AddSelector( UiElementIndex::kEspVisibile, "ESP Visibile", GetColorNameList(), 5 ); /* implement */
-		AddSelector( UiElementIndex::kEspInvisibile, "ESP Invisibile", GetColorNameList(), 6 );/* implement */
-		AddSelector( UiElementIndex::kEspDowned, "ESP Downed", GetColorNameList(), 3 );/* implement */
-		AddSelector( UiElementIndex::kEspItems, "ESP Items", GetColorNameList(), 1 );/* implement */
+		AddSelector( UiElementIndex::kMenuTheme, "Menu Theme", color_names, color_names_size, 0 );
+		AddSelector( UiElementIndex::kEspVisibile, "ESP Visibile", color_names, color_names_size, 5 ); /* implement */
+		AddSelector( UiElementIndex::kEspInvisibile, "ESP Invisibile", color_names, color_names_size, 6 );/* implement */
+		AddSelector( UiElementIndex::kEspDowned, "ESP Downed", color_names, color_names_size, 3 );/* implement */
+		AddSelector( UiElementIndex::kEspItems, "ESP Items", color_names, color_names_size, 1 );/* implement */
 		AddBool( UiElementIndex::kCustomMw3MainMenu, "Custom MW3 Main Menu" );
-		AddSelector( UiElementIndex::kMainMenuColor, "Color", GetColorNameListWithNone(), 0 );
-		AddSelector( UiElementIndex::kMainMenuImage, "Image", GetNamesForMainMenuMaterials(), 0 );
+		AddSelector( UiElementIndex::kMainMenuColor, "Color", color_names_with_none, color_names_with_none_size, 0 );
+		AddSelector( UiElementIndex::kMainMenuImage, "Image", main_menu_material_names, main_menu_material_names_size, 0 );
 		AddBool( UiElementIndex::kMainMenuAnimation, "Animated" );
 		AddBool( UiElementIndex::kMainMenuRemoveSmoke, "Remove Smoke" );
 		
 		sub_menu_ = 0;
 		old_sub_menu_ = 0;
+		scroll_ = 0;
+		old_scroll_ = 0;
 
 		for( int i = 0; i < MAX_TITLES; i++ )
 		{

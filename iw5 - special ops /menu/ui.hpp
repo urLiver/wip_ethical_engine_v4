@@ -87,6 +87,16 @@ namespace menu
 			void AddSelector( 
 				UiElementIndex index,
 				const char* display_text,
+				const char** value_strings,
+				size_t value_string_size,
+				int default_value = 0,
+				void( *on_click )() = NULL,
+				void( *on_change )() = NULL
+			);
+
+			void AddVectorSelector( 
+				UiElementIndex index,
+				const char* display_text,
 				std::vector< std::string > value_strings,
 				int default_value = 0,
 				void( *on_click )() = NULL,
