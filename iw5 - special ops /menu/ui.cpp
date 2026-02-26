@@ -225,6 +225,7 @@ namespace menu
 		
 		return ui_elements_[ array_key.x ][ array_key.y ]->GetValue();
 	}
+
 	point ui::GetArrayKeysByIndex(
 		UiElementIndex index
 	) {
@@ -240,6 +241,20 @@ namespace menu
 		ui_titles_[ sub_menu_ ] = new ui_title( display_text );
 	}
 	
+	void ui::AddButton( 
+		UiElementIndex index,
+		const char* display_text,
+		void( *on_click )()
+	) {
+		point keys( sub_menu_, scroll_ );
+
+		ui_element_keys_[ index ] = keys;
+
+		ui_elements_[ keys.x ][ keys.y ] = new ui_button( display_text, on_click );
+
+		scroll_++;
+	}
+
 	void ui::AddBool( 
 		UiElementIndex index,
 		const char* display_text,
@@ -248,7 +263,7 @@ namespace menu
 	) {
 		point keys( sub_menu_, scroll_ );
 
-		ui_element_keys_[ index ] =  keys;
+		ui_element_keys_[ index ] = keys;
 
 		ui_elements_[ keys.x ][ keys.y ] = new ui_bool( display_text, default_value, on_click );
 
@@ -266,7 +281,7 @@ namespace menu
 	) {
 		point keys( sub_menu_, scroll_ );
 
-		ui_element_keys_[ index ] =  keys;
+		ui_element_keys_[ index ] = keys;
 
 		ui_elements_[ keys.x ][ keys.y ] = new ui_selector( display_text, default_value, value_strings, value_string_size, on_click, on_change );
 
@@ -283,7 +298,7 @@ namespace menu
 	) {
 		point keys( sub_menu_, scroll_ );
 
-		ui_element_keys_[ index ] =  keys;
+		ui_element_keys_[ index ] = keys;
 
 		ui_elements_[ keys.x ][ keys.y ] = new ui_selector_vector( display_text, default_value, value_strings, on_click, on_change );
 
@@ -327,7 +342,6 @@ namespace menu
 		AddBool( UiElementIndex::kNoSway, "No Sway" );
 		AddBool( UiElementIndex::kNoRecoil, "No Recoil" );
 		AddBool( UiElementIndex::kNoShootingCooldown, "No Shooting Cooldown" );
-		AddBool( UiElementIndex::kDisableFroozenByWeapon, "No Froozen by Weapon" );
 		AddBool( UiElementIndex::kInstantReload, "Instant Reload" );
 		AddBool( UiElementIndex::kBottomlessClip, "Bottomless Clip" );
 		AddBool( UiElementIndex::kAlwaysArmorPiercing, "Always Armor Piercing" );
@@ -339,10 +353,11 @@ namespace menu
 
 		SetDisplayPosition( 150, 50 );
 		AddTitle( "Rendering" );
-		// AddSelector( UiElementIndex::kFieldOfView, "Field of View", field_of_view_values, field_of_view_values_size ); // instead of function uses hooks
-		// AddBool( UiElementIndex::kLeftHand, "Left Hand" );
-		// Actor ESP
+		AddSelector( UiElementIndex::kFieldOfView, "Field of View", field_of_view_values, field_of_view_values_size );
+		AddBool( UiElementIndex::kLeftHand, "Left Hand" );
+		// Actor ESP ( ESP will be csgo style, showing a human and health in percentage and below a weapon with maybe bones then also if enemy is offscreen it will draw a icon for that but the icon should be very little maybe 5 x 5 )
 		// ESP when Downed
+		// actor chams / glow wallhack
 		// Dog ESP
 		// Item ESP
 		// Nade ESP
@@ -350,7 +365,7 @@ namespace menu
 		// Information ( Ping, FPS, Actor Count, Temps again top right as there is nothing that blocks it view wise )
 		// Custom Radar ( replaces normal ones, more clean style wise )
 		// Fullbright ( idk but increases fps so )
-		// Trippy Mode ( red but strenght can be changed ( level 1, 2, 3 ) )
+		// Trippy Mode ( red but strenght can be changed ( level 1, 2, 3 ) ) 
 		// Impact Markers ( same as on aw, 2d x or 3d box )
 		// Tracers ( just normal line traces )
 		// Kill Effect ( unsure but spawning an fx on actor death could be cool such as the money drop fx )
@@ -377,21 +392,18 @@ namespace menu
 		AddBool( UiElementIndex::kSpinItems, "Spin Items" );
 		AddBool( UiElementIndex::kSpinWorld, "Spin World" );
 		AddBool( UiElementIndex::kDontUseCash, "Dont use Cash" );
-		// spoofcamo
-		// Weapon material
-		// triggerbot
-		// anti aim
-		// fakelag
-		// uncap fps
-		// improve fps
+		AddSelector( UiElementIndex::kSpoofCamo, "Spoof Camo", spoof_camos, spoof_camos_size );
+		AddBool( UiElementIndex::kUncapFps, "Uncap FPS" );
+		AddBool( UiElementIndex::kImproveFps, "Improve FPS" );
+		AddBool( UiElementIndex::kMissileMacross, "Missile Macross" );
+		AddBool( UiElementIndex::kDisableActorThinking, "Disable Actor Thinking" );
+		AddBool( UiElementIndex::kDisableActorSpawning, "Disable Actor Spawning" );
+		// rain rockets  array => second thread type shit
 		// quit game
-		// rain rockets  bool => second thread type shit
-		// rockets too rain array 
-		// Missile Macros => hook G_Firerocket
-		// disable actors => hook ActorThink shit
-		// disable actor spawn => hook spawn SpawnActor
-		// kill acotrs on spawn => hook spawnactor and insta damage entity when spawning is done 
-
+		// inject gsc
+		// load invasion by name
+		// custom levels up to level 80 using emblems as icons
+		
 		SetDisplayPosition( 510, 50 );
 		AddTitle( "Style" );
 		AddSelector( UiElementIndex::kMenuTheme, "Menu Theme", color_names, color_names_size, 0 );
@@ -433,12 +445,6 @@ namespace menu
 		int button
 	) {
 		button_ = button;
-	}
-
-	bool ui::ButtonPressed(
-		int button
-	) {
-		return button_ & button;
 	}
 
 	bool ui::IsOpen(

@@ -54,11 +54,15 @@ namespace menu
 
 	WEAK const char* movement_speeds[ ] = { "Default", "x2", "x3", "x4" };
 	WEAK size_t movement_speeds_size = sizeof( movement_speeds ) / sizeof( *movement_speeds );
-
+	
 	WEAK const char* content_packs[ ] = { "Default", "Chaos Mods", "All" };
 	WEAK size_t content_packs_size = sizeof( content_packs ) / sizeof( *content_packs );
+
+	WEAK const char* spoof_camos[ ] = { "None", "Classic", "Snow", "Multi", "Urban", "Hex", "Choco", "Snake", "Blue", "Red", "Autumn", "Gold", "Marine", "Winter" };
+	WEAK size_t spoof_camos_size = sizeof( spoof_camos ) / sizeof( *spoof_camos );
 }
 
 #include "assets.hpp"
 #include "ui_components.hpp"
 #include "ui.hpp"
+#include "visuals.hpp"

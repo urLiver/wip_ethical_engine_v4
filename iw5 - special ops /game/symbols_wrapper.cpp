@@ -141,13 +141,9 @@ namespace game
 			return;
 		}
         
-		if( ! GetWeaponIndexForName_Fucked( &weapon, name.c_str() ) )
-		{
-			return;
-		}
-
 		__int64 gentity = ( unsigned int )( 0x10EEAD8 + 0x270 * CG_GetClientNumForLocal( LOCAL_CLIENT_0 ) );
-
+		
+		GetWeaponIndexForName_Fucked( &weapon, name.c_str() );
 		G_GivePlayerWeapon_Fucked( *( unsigned int* )( gentity + 268 ), weapon, 0 );
 		AddAmmo_Fucked( gentity, weapon, 0, G_GetNeededStartAmmo_Fucked( gentity, weapon, 0LL ), 1 );
     }

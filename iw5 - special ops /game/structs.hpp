@@ -4100,7 +4100,7 @@ namespace game
 	  PhysMass mass;
 	  Bounds bounds;
 	};
-
+	
 	struct XModel
 	{
 	  const char * name;
@@ -4438,7 +4438,7 @@ namespace game
 	  __int32 timeStamp;
 	  DObjAnimMat * mat;
 	};
-
+	
 	struct DObj
 	{
 	  XAnimTree * tree;
@@ -4576,12 +4576,6 @@ namespace game
 	  DvarValue reset;
 	  DvarLimits domain;
 	  dvar_t *hashNext;
-	};
-	
-	struct dvar_t_unfilled
-	{
-		char pad[ 0x7 ];
-		DvarValue current;
 	};
 
 	struct StaticDvar

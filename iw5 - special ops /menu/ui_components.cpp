@@ -40,17 +40,48 @@ namespace menu
 	void ui_title::OnRender(
 		void
 	) {
-		game::wrapper_UI_DrawHandlePic( rect_, menu_ui.background_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_.x - 1, rect_.y, 1, rect_.h ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_.x + rect_.w, rect_.y, 1, rect_.h ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_.x - 1, rect_.y - 1, rect_.w + 2, 1 ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_.x - 1, rect_.y + rect_.h, rect_.w + 2, 1 ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 ), GetFont( FontNameList::kFontSmallFont ), 0.325, menu_ui.text_color, game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentCenter, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawHandlePic( rect_, menu_ui.background_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_.x - 1, rect_.y, 1, rect_.h ), menu_ui.outline_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_.x + rect_.w, rect_.y, 1, rect_.h ), menu_ui.outline_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_.x - 1, rect_.y - 1, rect_.w + 2, 1 ), menu_ui.outline_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_.x - 1, rect_.y + rect_.h, rect_.w + 2, 1 ), menu_ui.outline_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 ), GetFont( "fonts/smallfont" ), 0.325, menu_ui.text_color, game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentCenter, game::TextStyle::kStyleDropShadow );
 		
-		game::wrapper_UI_DrawHandlePic( rect_outline_, menu_ui.background_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_outline_.x - 1, rect_outline_.y, 1, rect_outline_.h ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_outline_.x + rect_outline_.w, rect_outline_.y, 1, rect_outline_.h ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
-		game::wrapper_UI_DrawHandlePic( rect( rect_outline_.x - 1, rect_outline_.y + rect_outline_.h, rect_outline_.w + 2, 1 ), menu_ui.outline_color, GetMaterial( MatieralNameList::kMaterialWhite ) );
+		game::wrapper_UI_DrawHandlePic( rect_outline_, menu_ui.background_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_outline_.x - 1, rect_outline_.y, 1, rect_outline_.h ), menu_ui.outline_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_outline_.x + rect_outline_.w, rect_outline_.y, 1, rect_outline_.h ), menu_ui.outline_color, GetMaterial( "white" ) );
+		game::wrapper_UI_DrawHandlePic( rect( rect_outline_.x - 1, rect_outline_.y + rect_outline_.h, rect_outline_.w + 2, 1 ), menu_ui.outline_color, GetMaterial( "white" ) );
+	}
+	
+	void ui_button::OnClick(
+		void
+	) {
+		animation_selection_ = 0.0;
+
+		AddAnimationDouble( 200, animation_selection_, 2.0 );
+
+		on_click_();
+	}
+	
+	void ui_button::OnIncrease(
+		void
+	) {
+		
+	}
+		
+	void ui_button::OnDecrease(
+		void
+	) {
+		
+	}
+
+	void ui_button::OnRender(
+		void
+	) {
+		rgba color = GetColorFromIndex( color_index_ );
+		color.a = color.a * ( menu_ui.text_color.a - ( animation_selection_ > 1.0 ? ( 1.0 - ( animation_selection_ - 1.0 ) ) : animation_selection_ ) );
+
+		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 ), GetFont( "fonts/smallfont" ), 0.225, color, game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentCenter, game::TextStyle::kStyleDropShadow );
 	}
 	
 	void ui_bool::OnClick(
@@ -81,7 +112,7 @@ namespace menu
 	void ui_bool::OnRender(
 		void
 	) {
-		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 ), GetFont( FontNameList::kFontSmallFont ), 0.225, GetColorFromIndex( color_index_ ), rgba( 0.0, animation_selection_, 0.0, 1.0 ), 0, 0, 0, 0, 0, 0, game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentCenter, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 ), GetFont( "fonts/smallfont" ), 0.225, GetColorFromIndex( color_index_ ), rgba( 0.0, animation_selection_, 0.0, 1.0 ), 0, 0, 0, 0, 0, 0, game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentCenter, game::TextStyle::kStyleDropShadow );
 	}
 	
 	void ui_selector_vector::OnClick(
@@ -140,11 +171,11 @@ namespace menu
 	void ui_selector_vector::OnRender(
 		void
 	) {
-		static int combined_height = ( game::wrapper_UI_TextHeight( GetFont( FontNameList::kFontSmallFont ), 0.225 ) + game::wrapper_UI_TextHeight( GetFont( FontNameList::kFontSmallFont ), 0.2 ) ) / 2;
+		static int combined_height = ( game::wrapper_UI_TextHeight( GetFont( "fonts/smallfont" ), 0.225 ) + game::wrapper_UI_TextHeight( GetFont( "fonts/smallfont" ), 0.2 ) ) / 2;
 
 		double alpha = menu_ui.text_color.a - ( animation_selection_ > 1.0 ? ( 1.0 - ( animation_selection_ - 1.0 ) ) : animation_selection_ );
-		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 - combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.225, GetColorFromIndex( color_index_ ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentTop, game::TextStyle::kStyleDropShadow );
-		game::wrapper_UI_DrawText( display_value_text_.c_str(), point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 + combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.2, rgba( 1.0, 1.0, 1.0, alpha ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentBottom, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 - combined_height ), GetFont( "fonts/smallfont" ), 0.225, GetColorFromIndex( color_index_ ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentTop, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawText( display_value_text_.c_str(), point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 + combined_height ), GetFont( "fonts/smallfont" ), 0.2, rgba( 1.0, 1.0, 1.0, alpha ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentBottom, game::TextStyle::kStyleDropShadow );
 	}
 
 	void ui_selector_vector::AddArrayElement(
@@ -228,11 +259,11 @@ namespace menu
 	void ui_selector::OnRender(
 		void
 	) {
-		static int combined_height = ( game::wrapper_UI_TextHeight( GetFont( FontNameList::kFontSmallFont ), 0.225 ) + game::wrapper_UI_TextHeight( GetFont( FontNameList::kFontSmallFont ), 0.2 ) ) / 2;
+		static int combined_height = ( game::wrapper_UI_TextHeight( GetFont( "fonts/smallfont" ), 0.225 ) + game::wrapper_UI_TextHeight( GetFont( "fonts/smallfont" ), 0.2 ) ) / 2;
 
 		double alpha = menu_ui.text_color.a - ( animation_selection_ > 1.0 ? ( 1.0 - ( animation_selection_ - 1.0 ) ) : animation_selection_ );
-		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 - combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.225, GetColorFromIndex( color_index_ ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentTop, game::TextStyle::kStyleDropShadow );
-		game::wrapper_UI_DrawText( display_value_text_.c_str(), point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 + combined_height ), GetFont( FontNameList::kFontSmallFont ), 0.2, rgba( 1.0, 1.0, 1.0, alpha ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentBottom, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawText( display_text_, point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 - combined_height ), GetFont( "fonts/smallfont" ), 0.225, GetColorFromIndex( color_index_ ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentTop, game::TextStyle::kStyleDropShadow );
+		game::wrapper_UI_DrawText( display_value_text_.c_str(), point( rect_.x + rect_.w / 2, rect_.y + rect_.h / 2 + combined_height ), GetFont( "fonts/smallfont" ), 0.2, rgba( 1.0, 1.0, 1.0, alpha ), game::HorizontalTextAlignment::kHorizontalAlignmentCenter, game::VerticalTextAlignment::kVerticalAlignmentBottom, game::TextStyle::kStyleDropShadow );
 	}
 	
 	void ui_selector::UpdateDisplayText(
@@ -241,7 +272,7 @@ namespace menu
 		display_value_text_ = std::string( "< " ).append( value_strings_[ value_ ] ).append( " >" );
 	}
 
-	std::string ui_selector::GetCurrentValueString(
+	const char* ui_selector::GetCurrentValueString(
 		void
 	) {
 		return value_strings_[ value_ ];

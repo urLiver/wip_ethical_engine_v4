@@ -42,10 +42,6 @@ namespace menu
 				int button
 			);
 			
-			bool ButtonPressed(
-				int button
-			);
-
 			bool IsOpen(
 				void
 			);
@@ -75,6 +71,12 @@ namespace menu
 
 			void AddTitle( 
 				const char* display_text
+			);
+	
+			void AddButton( 
+				UiElementIndex index,
+				const char* display_text,
+				void( *on_click )() = NULL
 			);
 	
 			void AddBool( 

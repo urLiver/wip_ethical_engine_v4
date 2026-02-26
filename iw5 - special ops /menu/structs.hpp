@@ -41,14 +41,18 @@ namespace menu
 		kSpinItems,
 		kSpinWorld,
 		kDontUseCash,
+		kSpoofCamo,
+		kUncapFps,
+		kImproveFps,
+		kMissileMacross,
+		kDisableActorThinking,
+		kDisableActorSpawning,
 
 		kMenuTheme,
-
 		kEspVisibile,
 		kEspInvisibile,
 		kEspDowned,
 		kEspItems,
-		
 		kCustomMw3MainMenu,
 		kMainMenuColor,
 		kMainMenuImage,

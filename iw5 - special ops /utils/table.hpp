@@ -6,6 +6,9 @@
 
 // if we ever feel like this has a big performance impact we can switch to a binary search instead of linear
 
+// update to be static instead of deleting table and recopying it maybe?
+// also make use on the assets.hpp so they are easier added instead of enum, could use that for menu options too tho then harder too use?
+
 namespace utils
 {
     template< typename T >

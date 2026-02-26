@@ -113,6 +113,36 @@ namespace menu
 			void( *on_click_ )();
 	};
 
+	class ui_button : public ui_element
+	{
+		public:
+			ui_button( 
+				const char* display_text,
+				void( *on_click )()
+			): ui_element( display_text, 0, on_click, NULL ) { 
+				rect_.h = 16.0;
+				rect_.w = 88.0;
+				
+				SetDisplayPosition( rect_.x, rect_.y + rect_.h );
+			};
+
+			void OnClick(
+				void
+			) override;
+	
+			void OnIncrease(
+				void
+			) override;
+		
+			void OnDecrease(
+				void
+			) override;
+
+			void OnRender(
+				void
+			) override;
+	};
+
 	class ui_bool : public ui_element
 	{
 		public:
@@ -184,7 +214,7 @@ namespace menu
 				void
 			);
 
-			std::string GetCurrentValueString(
+			const char* GetCurrentValueString(
 				void
 			);
 

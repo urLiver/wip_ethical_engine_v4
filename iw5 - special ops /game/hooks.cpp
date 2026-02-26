@@ -412,7 +412,7 @@ namespace game
 			return detour_Menu_PaintAll_Internal->invoke( Uc, init );
 		}
 
-		//ESP here so it draws under the menus 
+		menu::RenderVisuals();
 
 		detour_Menu_PaintAll_Internal->invoke( Uc, init );
 
@@ -435,20 +435,6 @@ namespace game
 		menu::LoadAssets();
 		
 		return detour_UI_AssetCache->invoke< int >();
-	}
-
-	detour* detour_PM_IsPlayerFrozenByWeapon;
-	bool hook_PM_IsPlayerFrozenByWeapon( 
-		playerState_s* ps 
-	) {
-		if ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kDisableFroozenByWeapon ) && IsPsFromLocalClient( ps ) )
-		{
-			return false;
-		}
-		else
-		{
-			return detour_PM_IsPlayerFrozenByWeapon->invoke< bool >( ps );
-		}
 	}
 
 	detour* detour_PM_GetSprintLeft;
@@ -482,31 +468,6 @@ namespace game
 		detour_PM_Accelerate->invoke( ps, pml, wishdir, wishspeed, accel );
 	}
 
-	detour* detour_PM_GroundTrace;
-	void hook_PM_GroundTrace( 
-		pmove_t *pm, 
-		pml_t *pml 
-	) {
-		detour_PM_GroundTrace->invoke( pm, pml );
-		
-		if( ! IsPsFromLocalClient( pm->ps ) )
-		{
-			return;
-		}
-
-		if ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMovementType ) == 3 )
-		{    
-			pml->groundPlane = 1;
-			pml->walking = 1;
-		}
-		
-		if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMovementTypeBind ) == 3 && menu::menu_ui.is_movement_type_bind_active ) 
-		{
-			pml->groundPlane = 1;
-			pml->walking = 1;
-		}
-	}
-
 	detour* detour_PmoveSingle;
 	void hook_PmoveSingle( 
 		pmove_t *pm 
@@ -515,11 +476,21 @@ namespace game
 		{
 			goto end;
 		}
-		
+
+		*( char* )( *( int* )0x20EB5C4 + 8 ) = ! menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kImproveFps );
+		*( char* )( *( int* )0xF40488 + 8 ) = ! menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kImproveFps );
+		*( int* )( *( int* )0x20EB5CC + 8 ) = menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kImproveFps ) + 1;
+		*( int* )( *( int* )0x18D9B8C + 8 ) = menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kUncapFps ) ? 333 : 60;
+		*( char* )( *( int* )0x12EEBB0 + 8 ) = menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMissileMacross );
+		*( char* )( *( int* )0x12EE544 + 8 ) = ! menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kDisableActorThinking );
+		*( char* )( *( int* )0x12EE54C + 8 ) = ! menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kDisableActorSpawning );
+		*( float* )( *( int* )0x8477D4 + 8 ) = menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kLeftHand ) ? 10.0f : 0.0f;
+		*( float* )( *( int* )0x830DB0 + 8 ) = ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kFieldOfView ) ? ( 1.0f + ( float )menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kFieldOfView ) / 10.0f ) : 1.0f );
+
 		if ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kBackflip ) )
 		{
-			dvar_table.Get( "player_view_pitch_up" )->current.value = 360.0f;
-			dvar_table.Get( "player_view_pitch_down" )->current.value = 360.0f;
+			*( float* )( *( int* )0x1EC86FC + 8 ) = 360.0;
+			*( float* )( *( int* )0x1EC86F8 + 8 ) = 360.0;
 		}
 
 		switch( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMovementType ) )
@@ -547,9 +518,9 @@ namespace game
 		
 	end:
 		detour_PmoveSingle->invoke( pm );
-
-		dvar_table.Get( "player_view_pitch_up" )->current.value = 70.0f;
-		dvar_table.Get( "player_view_pitch_down" )->current.value = 70.0f;
+		
+		*( float* )( *( int* )0x1EC86FC + 8 ) = 70.0;
+		*( float* )( *( int* )0x1EC86F8 + 8 ) = 70.0;
 	}
 
 	detour* detour_Content_DoWeHaveContentPack;
@@ -621,6 +592,24 @@ namespace game
 		detour_R_AddDObjToScene->invoke( obj, pose, entnum, renderFxFlags, lightingOrigin, materialTime );
 	}
 	
+	detour* detour_R_AddDObjSurfacesCamera;
+	void hook_R_AddDObjSurfacesCamera(
+		GfxSceneEntity* sceneEnt, 
+		unsigned int lightingHandle, 
+		unsigned int primaryLightIndex, 
+		GfxDrawSurf** drawSurfs, 
+		GfxDrawSurf** lastDrawSurfs
+	) {
+		// if ( sceneEnt->info.pose->eType == ET_Actor && Vars.Actors.GlowWallhack ) 
+		// {
+		//  	R_SetThermalView(1, Material_RegisterHandle3("gfx_laser_light"));
+		// }
+
+		detour_R_AddDObjSurfacesCamera->invoke( sceneEnt, lightingHandle, primaryLightIndex, drawSurfs, lastDrawSurfs );
+
+		//R_SetThermalView(0, Material_RegisterHandle3("m/thermalbody_default"));
+	}
+
 	detour* detour_G_Damage;
 	void hook_G_Damage( gentity_s *targ, gentity_s *inflictor, gentity_s *attacker, const float *dir, const float *point, int damage, int dFlags, int mod, Weapon *iweapon, bool isAlternate, hitLocation_t hitLoc, unsigned int modelIndex, unsigned int partName )
 	{
@@ -662,7 +651,7 @@ namespace game
 	
 		if( ! strcmp( material->info.name, "mw2_main_cloud_overlay" ) ) 
 		{
-			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) != 0 )
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) )
 			{
 				color = ( float* )&menu::ColorIndexWithNoneToColor( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) );
 			}
@@ -675,12 +664,12 @@ namespace game
 
 		if( ! strcmp( material->info.name, "background_image_blur_less" ) || ! strcmp( material->info.name, "background_image" ) )
 		{		
-			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) != 0 )
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) )
 			{
 				color = ( float* )&menu::ColorIndexWithNoneToColor( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuColor ) );
 			}
 
-			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) != 0 )
+			if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) )
 			{
 				material = Material_RegisterHandle( menu::main_menu_materials[ menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMainMenuImage ) ], 0 );
 			}
@@ -742,23 +731,67 @@ namespace game
 	) {
 		ShaderCheckAndEdit( detour_CL_DrawStretchPic, scrPlace, x, y, w, h, horzAlign, vertAlign, s1, t1, s2, t2, color, material );
 	}
-
-	detour* detour_Dvar_RegisterVariant;
-	dvar_t_unfilled *hook_Dvar_RegisterVariant(
-		const char *dvarName, 
-		char type, 
-		unsigned __int16 flags, 
-		DvarValue *value, 
-		DvarLimits *domain, 
-		const char *description
+	
+	detour* detour_BG_GetViewmodelWeapon;
+	Weapon* hook_BG_GetViewmodelWeapon(
+		Weapon* retstr,
+		int ps
 	) {
-		dvar_t_unfilled* ret = detour_Dvar_RegisterVariant->invoke< dvar_t_unfilled* >( dvarName, type, flags, value, domain, description );
-		
-		dvar_table.Insert( dvarName, ret );
+		Weapon* ret = detour_BG_GetViewmodelWeapon->invoke< Weapon* >( retstr, ps );
+
+		WeaponDef* weapon_def = bg_weaponDefs[ ret->data ];
+
+		if( weapon_def == NULL )
+		{
+			return ret;
+		}
+
+		if ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kSpoofCamo ) )
+		{
+			switch( weapon_def->weapClass ) // doesnt prevent bugs such as defaultweapon rendering in a fucked model as its still a rifle but no camos
+			{
+				case WEAPCLASS_RIFLE:
+				case WEAPCLASS_SNIPER:
+				case WEAPCLASS_MG:
+				case WEAPCLASS_SMG:
+				case WEAPCLASS_SPREAD:
+					uint32_t lower_bits = ret->data & ( ( 1 << 8 ) - 1 );
+					uint32_t upper_bits = ret->data & ~( ( 1 << 12 ) - 1 ); 
+					uint32_t camo_bits = ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kSpoofCamo ) & 0xF ) << 8; 
+
+					ret->data = lower_bits | camo_bits | upper_bits;
+					break;
+			}
+		}
 
 		return ret;
 	}
 	
+	detour* detour_PM_GroundTrace;
+	void hook_PM_GroundTrace( 
+		pmove_t *pm, 
+		pml_t *pml 
+	) {
+		detour_PM_GroundTrace->invoke( pm, pml );
+		
+		if( ! IsPsFromLocalClient( pm->ps ) )
+		{
+			return;
+		}
+
+		if ( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMovementType ) == 3 )
+		{    
+			pml->groundPlane = 1;
+			pml->walking = 1;
+		}
+		
+		if( menu::menu_ui.GetKeyValueByIndex( menu::UiElementIndex::kMovementTypeBind ) == 3 && menu::menu_ui.is_movement_type_bind_active ) 
+		{
+			pml->groundPlane = 1;
+			pml->walking = 1;
+		}
+	}
+
 	void InitializeHooks(
 		void
 	) {
@@ -777,6 +810,7 @@ namespace game
 		detour_BG_CalculateViewMovement_VerticalBobFactor = new detour( static_cast< int >( 0x2CF698 ), hook_BG_CalculateViewMovement_VerticalBobFactor );
 		detour_BG_CalculateViewMovement_HorizontalBobFactor = new detour( static_cast< int >( 0x2CF848 ), hook_BG_CalculateViewMovement_HorizontalBobFactor );
 		detour_BG_WeaponIsDualWield = new detour( static_cast< int >( 0x2CD0CC ), hook_BG_WeaponIsDualWield );
+		detour_BG_GetViewmodelWeapon = new detour( static_cast< int >( 0x2BCA50 ), hook_BG_GetViewmodelWeapon );
 		
 		detour_CG_DrawPlayerWeaponAmmoClipGraphic = new detour( static_cast< int >( 0x017560 ), hook_CG_DrawPlayerWeaponAmmoClipGraphic );
 		detour_CG_FireWeapon = new detour( static_cast< int >( 0x06D574 ), hook_CG_FireWeapon );
@@ -786,9 +820,8 @@ namespace game
 		detour_Menu_PaintAll_Internal = new detour( static_cast< int >( 0x2625E0 ), hook_Menu_PaintAll_Internal );
 
 		detour_sys_io_cellPadGetData = new detour( static_cast< int >( 0x4BC6CC ), hook_sys_io_cellPadGetData );
-
+		
 		detour_PM_GroundTrace = new detour( static_cast< int >( 0x2A9780 ), hook_PM_GroundTrace );
-		detour_PM_IsPlayerFrozenByWeapon = new detour( static_cast< int >( 0x29CAA0 ), hook_PM_IsPlayerFrozenByWeapon );
 		detour_PM_GetSprintLeft = new detour( static_cast< int >( 0x2A4350 ), hook_PM_GetSprintLeft );
 		detour_PM_Accelerate = new detour( static_cast< int >( 0x2A6278 ), hook_PM_Accelerate );
 
@@ -805,10 +838,9 @@ namespace game
 		detour_CL_DrawStretchPicWithoutSplitScreenScaling = new detour( static_cast< int >( 0x74F64 ), hook_CL_DrawStretchPicWithoutSplitScreenScaling );
 	
 		detour_R_AddDObjToScene = new detour( static_cast< int >( 0x35F308 ), hook_R_AddDObjToScene );
+		detour_R_AddDObjSurfacesCamera = new detour( static_cast< int >( 0x3612B0 ), hook_R_AddDObjSurfacesCamera );
 	
 		detour_G_Damage = new detour( static_cast< int >( 0x13F9B0 ), hook_G_Damage );
-	
-		detour_Dvar_RegisterVariant = new detour( static_cast< int >( 0x27BD68 ), hook_Dvar_RegisterVariant );
 	}
 	
 	void DestroyHooks(
@@ -829,7 +861,8 @@ namespace game
 		detour_BG_CalculateViewMovement_VerticalBobFactor->~detour();
 		detour_BG_CalculateViewMovement_HorizontalBobFactor->~detour();
 		detour_BG_WeaponIsDualWield->~detour();
-    
+		detour_BG_GetViewmodelWeapon->~detour();
+
 		detour_CG_FireWeapon->~detour();
 		detour_CG_DrawPlayerWeaponAmmoClipGraphic->~detour();
 
@@ -839,7 +872,6 @@ namespace game
 
 		detour_sys_io_cellPadGetData->~detour();
 		
-		detour_PM_IsPlayerFrozenByWeapon->~detour();
 		detour_PM_GroundTrace->~detour();
 		detour_PM_GetSprintLeft->~detour();
 		detour_PM_Accelerate->~detour();
@@ -855,11 +887,10 @@ namespace game
 		detour_CL_InitCGame->~detour();
 		detour_CL_DrawStretchPic->~detour();
 		detour_CL_DrawStretchPicWithoutSplitScreenScaling->~detour();
-
+		
 		detour_R_AddDObjToScene->~detour();
+		detour_R_AddDObjSurfacesCamera->~detour();
 
 		detour_G_Damage->~detour();
-
-		detour_Dvar_RegisterVariant->~detour();
 	}
 }

@@ -7,11 +7,15 @@
 /*
 	Important:
 	
-	Functions ending on _Fucked dont follow the standard naming to make them stand out as those are function not using types in names as somehow that fucks the calling up
+	Functions ending on _Fucked dont follow the standard naming to make them stand 
+	out as those are function not using the game types as params, 
+	due to something causing crashes when using the standard types 
+	and calling them in the same way
 */
 
 namespace game
 {
+	WEAK libpsutil::symbol< int ( LocalClientNum_t localClientNum )> CL_GetCurrentCmdNumber{ 0x7452C };
 	WEAK libpsutil::symbol< bool ( LocalClientNum_t localClientNum )> CL_IsLocalClientInGame{ 0x81658 };
 	WEAK libpsutil::symbol< int ( LocalClientNum_t localClientNum )> CG_GetClientNumForLocal{ 0x3619C };
 	WEAK libpsutil::symbol<int()> Sys_Milliseconds{ 0x1E339C };
@@ -38,7 +42,11 @@ namespace game
 	WEAK libpsutil::symbol< int ( playerState_s *ps ) > BG_GetMaxSprintTime{ 0x2A2EC8 };
 	WEAK libpsutil::symbol< gentity_s* ( gentity_s *ent, weaponParms *wp ) > Weapon_Throw_Grenade{ 0x18D238 };
     WEAK libpsutil::symbol< void ( playerState_s* ent, Weapon weapon, int altModelIndex ) > G_GivePlayerWeapon{ 0x18E3BC };
-    WEAK libpsutil::symbol< void ( gentity_s *ent, Weapon weapon, bool isAlternate, int count, int fillClip ) > Add_Ammo{ 0x145B34 };
+    WEAK libpsutil::symbol< int ( LocalClientNum_t localClientNum, float *point, double padLeft, double padRight, double padTop, double padBottom, float *resultNormal, float *resultDist ) > ClampScreenPosToEdges{ 0x2FA90 };
+    WEAK libpsutil::symbol< int ( LocalClientNum_t localClientNum, ScreenPlacement *scrPlace, const float *worldPos, float *outScreenPos ) > CG_WorldPosToScreenPosReal{ 0x27660 };
+    WEAK libpsutil::symbol< double ( double v, double u ) > atan2{ 0x444E28 };
+    WEAK libpsutil::symbol< void ( double x, double y, double w, double h, double s1, double t1, double s2, double t2, __int64 a9, float* color, Material* material, double angle ) > CL_DrawStretchPicPhysicalRotateXY{ 0x75078 };
+
 	
 	WEAK libpsutil::symbol< __int64 ( unsigned int*, const char* ) > GetWeaponIndexForName_Fucked{ 0x18E82C };
 	WEAK libpsutil::symbol< __int64 ( __int64 a1, __int64 a2, unsigned int a3 ) > G_GivePlayerWeapon_Fucked{ 0x18E3BC };

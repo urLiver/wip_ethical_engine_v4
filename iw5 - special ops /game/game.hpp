@@ -11,7 +11,6 @@ namespace game
 
 #include "structs.hpp"
 #include "struct_pointers.hpp"
-#include "dvars.hpp"
 #include "symbols.hpp"
 #include "symbols_wrapper.hpp"
 #include "hooks.hpp"

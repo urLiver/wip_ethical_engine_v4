@@ -1,11 +1,3 @@
-/*
- * File: prx.cpp
- * -------------------
- * Entrypoint to this whole sprx, where we start a thread to wait and then
- * init all the modules, which will hook game functions around the time the game is loade
- * and if the sprx gets unloaded each module will unhook the function it hooked
- */
-
 #include <stdlib.h>
 #include <sys\prx.h>
 #include <sys\ppu_thread.h>
